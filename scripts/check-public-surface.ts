@@ -6,7 +6,7 @@ import { assertPublicM2MSurface } from './public-surface.js';
 import { parse } from 'yaml';
 
 const EXPECTED_PUBLIC_SPEC_SHA256 =
-  '400bec26d55375b7954062155dcbf8c6f5b7b77f9772396bd48f7b7158a112f0';
+  '37bcd06440f717df54d9cb382093775b529d089700825d08ebee8094c7357c3c';
 /**
  * El contrato se lee de la copia versionada, como en los demás repositorios de
  * la organización.
