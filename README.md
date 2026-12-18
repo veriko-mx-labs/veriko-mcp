@@ -428,6 +428,7 @@ Escucha en `127.0.0.1:3000/mcp`; `GET /healthz` responde sin autenticación.
 | `VERIKO_MCP_ALLOWED_ORIGINS` | Orígenes de navegador permitidos (`https://app.ejemplo.com`), separados por coma; vacío rechaza toda petición con `Origin` | vacío |
 | `VERIKO_MCP_HTTP_MAX_BODY_BYTES` | Tamaño máximo del cuerpo | 32 MiB |
 | `VERIKO_MCP_HTTP_MAX_INLINE_BYTES` | Tope de un archivo incrustado | 8 MiB |
+| `VERIKO_MCP_MAX_TOOL_INPUT_ELEMENTS` | Tope de elementos (miembros de objetos y elementos de arreglos, sumados) en los argumentos de una llamada a herramienta | 10000 |
 
 El servidor no termina TLS: se despliega detrás de un proxy HTTPS.
 

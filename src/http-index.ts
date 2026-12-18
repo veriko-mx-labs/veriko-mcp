@@ -52,6 +52,16 @@ const app = createHttpApp({
         ),
       }
     : {}),
+  ...(process.env.VERIKO_MCP_MAX_TOOL_INPUT_ELEMENTS
+    ? {
+        maxToolInputElements: integerFromEnv(
+          'VERIKO_MCP_MAX_TOOL_INPUT_ELEMENTS',
+          0,
+          1,
+          1_000_000,
+        ),
+      }
+    : {}),
   onerror(error) {
     process.stderr.write(`Error HTTP en veriko-mcp: ${error.message}\n`);
   },

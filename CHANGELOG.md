@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.9] - 2026-12-18
+
+### Seguridad
+
+- Las llamadas a herramientas ahora tienen un tope de elementos en sus argumentos
+  (`maxToolInputElements`, 10000 por omisión; en HTTP se ajusta con
+  `VERIKO_MCP_MAX_TOOL_INPUT_ELEMENTS`). Sin ese tope, una petición con millones de
+  elementos diminutos agotaba la memoria del proceso durante la validación
+  (CVE-2026-111768); el SDK lo dejaba sin límite si no se configuraba. Una cadena
+  larga, como una imagen en base64, cuenta como un solo elemento.
+
 ## [0.2.8] - 2026-11-28
 
 ### Cambiado
