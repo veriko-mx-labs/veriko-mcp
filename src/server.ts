@@ -64,11 +64,22 @@ export interface CreateServerOptions {
   acceptLanguage?: 'en' | 'es';
   /** Tope, en caracteres, del bloque de texto JSON. `structuredContent` nunca se recorta. */
   maxTextChars?: number;
+  /**
+   * Tope de elementos (miembros de objetos y elementos de arreglos, sumados)
+   * que puede traer el `arguments` de un `tools/call`. Sin este tope, una
+   * petición con millones de elementos diminutos agota la memoria del proceso
+   * durante la validación (CVE-2026-111768); el SDK lo deja sin límite si no
+   * se configura. Una cadena larga (una imagen en base64) cuenta como un solo
+   * elemento.
+   */
+  maxToolInputElements?: number;
 }
 
 export const DEFAULT_MAX_INLINE_ARTIFACT_BYTES = 8 * 1024 * 1024;
 export const DEFAULT_MAX_EMBEDDED_ARTIFACT_BYTES = 256 * 1024;
 export const DEFAULT_MAX_TEXT_CHARS = 64 * 1024;
+/** Muy por encima de cualquier llamada legítima de Veriko (objetos planos de pocos miembros). */
+export const DEFAULT_MAX_TOOL_INPUT_ELEMENTS = 10_000;
 
 export const SERVER_INSTRUCTIONS = [
   'Veriko verifica transferencias SPEI de México contra el CEP de Banxico. Usa las herramientas veriko_* para operar la API pública de máquina a máquina.',
@@ -329,7 +340,10 @@ export function createVerikoServer(options: CreateServerOptions = {}): McpServer
       description: 'Verifica transferencias SPEI de México contra el CEP de Banxico.',
       websiteUrl: 'https://docs.veriko.mx/es/mcp',
     },
-    { instructions: serverInstructions(inline, available) },
+    {
+      instructions: serverInstructions(inline, available),
+      maxToolInputElements: options.maxToolInputElements ?? DEFAULT_MAX_TOOL_INPUT_ELEMENTS,
+    },
   );
 
   const delivery: Delivery = {
