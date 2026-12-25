@@ -43,8 +43,10 @@ import {
   importPreviewSchema,
   importRowSchema,
   importTemplateSchema,
+  listApiRequestsSchema,
   listBeneficiariesSchema,
   listValidationsSchema,
+  listWebhooksSchema,
   regenerateWebhookSecretSchema,
   speiCalendarSchema,
   topBanksSchema,
@@ -253,6 +255,29 @@ function attributesOf(value: unknown): Record<string, unknown> {
   return typeof attributes === 'object' && attributes !== null
     ? (attributes as Record<string, unknown>)
     : (value as Record<string, unknown>);
+}
+
+/**
+ * Una sola página de una lista que el SDK entrega como arreglo, con la misma forma que las demás listas paginadas.
+ *
+ * Quien llama fija siempre `page`: sin `page` ni `perPage`, el SDK lee todas las páginas.
+ */
+async function singlePage<T>(call: {
+  withResponse(): Promise<{ data: T[]; response: { meta: Record<string, unknown> } }>;
+}): Promise<Record<string, unknown>> {
+  const { data, response } = await call.withResponse();
+  const pagination = (response.meta.pagination ?? {}) as Record<string, number | undefined>;
+  const page = pagination.page ?? 1;
+  const totalPages = pagination.total_pages ?? 1;
+  return {
+    items: data,
+    page,
+    per_page: pagination.per_page ?? data.length,
+    total: pagination.total ?? data.length,
+    total_pages: totalPages,
+    has_next: page < totalPages,
+    meta: response.meta,
+  };
 }
 
 function accountDigits(value: string): string {
@@ -470,10 +495,11 @@ export const TOOL_CATALOG: readonly ToolDefinition[] = [
   define({
     operationId: 'listWebhooks',
     title: 'Listar webhooks',
-    description: 'Lista los webhooks de la cuenta.',
+    description:
+      'Lista los webhooks de la cuenta, del más reciente al más antiguo, una página a la vez (`per_page` hasta 100). `q` busca por URL o descripción.',
     family: 'webhooks',
-    inputSchema: emptySchema,
-    invoke: (client) => client.webhooks.list(),
+    inputSchema: listWebhooksSchema,
+    invoke: (client, { page = 1, ...params }) => singlePage(client.webhooks.list({ ...toSdk(params), page })),
   }),
   define({
     operationId: 'updateWebhook',
@@ -657,10 +683,12 @@ export const TOOL_CATALOG: readonly ToolDefinition[] = [
   define({
     operationId: 'listBeneficiaries',
     title: 'Listar beneficiarios',
-    description: 'Lista las cuentas beneficiarias guardadas. `with_archived: 1` devuelve sólo las archivadas.',
+    description:
+      'Lista las cuentas beneficiarias guardadas, una página a la vez (`per_page` hasta 100), con filtros por texto, banco y día de alta. `with_archived: 1` devuelve sólo las archivadas.',
     family: 'beneficiaries',
     inputSchema: listBeneficiariesSchema,
-    invoke: (client, args) => client.beneficiaries.list(scope(args, 'with_archived')),
+    invoke: (client, { page = 1, ...params }) =>
+      singlePage(client.beneficiaries.list({ ...toSdkScope(params), page })),
   }),
   define({
     operationId: 'updateBeneficiary',
@@ -872,10 +900,20 @@ export const TOOL_CATALOG: readonly ToolDefinition[] = [
   define({
     operationId: 'getApiUsage',
     title: 'Consultar el uso de la API',
-    description: 'Devuelve la actividad reciente de la API en la cuenta.',
+    description:
+      'Devuelve el uso de la API de la cuenta, en `attributes`: peticiones de hoy y del mes, cuota, las últimas 15 peticiones, el consumo por periodo y el estado de Banxico.',
     family: 'usage',
     inputSchema: emptySchema,
     invoke: (client) => client.usage.apiUsage(),
+  }),
+  define({
+    operationId: 'listApiRequests',
+    title: 'Listar las peticiones a la API',
+    description:
+      'Lista las peticiones hechas con clave de API, de la más reciente a la más antigua, con método, endpoint, estado de la respuesta y tiempo de proceso (`per_page` hasta 100). Incluye las del Playground y las que respondieron con error.',
+    family: 'usage',
+    inputSchema: listApiRequestsSchema,
+    invoke: (client, args) => client.usage.apiRequests(toSdk(args)),
   }),
   define({
     operationId: 'exportApiUsage',

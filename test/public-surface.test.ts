@@ -77,7 +77,7 @@ describe('superficie pública', () => {
 
   it('cuenta las operaciones que el catálogo decide no exponer', () => {
     assert.doesNotThrow(() => validate(validDocument()));
-    assert.equal(OPERATION_TOOLS.length + NOT_EXPOSED_OPERATIONS.length, 75);
+    assert.equal(OPERATION_TOOLS.length + NOT_EXPOSED_OPERATIONS.length, 76);
   });
 
   it('rechaza una operación del spec sin adaptador que no esté declarada como no expuesta', () => {
@@ -93,7 +93,7 @@ describe('superficie pública', () => {
     assert.ok(hidden);
     delete paths[hidden[0]];
     assert.throws(
-      () => assertPublicM2MSurface(document, OPERATION_TOOLS.map((tool) => tool.operationId), 72, NOT_EXPOSED_OPERATIONS),
+      () => assertPublicM2MSurface(document, OPERATION_TOOLS.map((tool) => tool.operationId), 73, NOT_EXPOSED_OPERATIONS),
       /Adaptadores MCP obsoletos: /,
     );
   });

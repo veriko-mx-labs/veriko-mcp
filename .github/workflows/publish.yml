@@ -125,4 +125,4 @@ jobs:
       - name: Crear el release
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --notes 'Sin cambios en la API. Actualiza documentación y metadatos.'
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --notes 'Agrega `veriko_list_api_requests`, filtros y paginación en las listas de beneficiarios y webhooks, y `source_validation_id` para corregir una validación. Sigue el contrato 1.431.0 de la API.'

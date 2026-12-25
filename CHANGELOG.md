@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.3.0] - 2026-12-25
+
+### Añadido
+
+- `veriko_list_api_requests`, en el perfil `usage`: las peticiones hechas con clave de API, de la
+  más reciente a la más antigua, con `page` y `per_page` (hasta 100).
+- `veriko_list_beneficiaries` acepta `q`, `date`, `banks`, `page` y `per_page`, y
+  `veriko_list_webhooks` acepta `q`, `page` y `per_page`.
+- `veriko_validate_direct` acepta `source_validation_id`, que corrige una validación anterior sin
+  confirmar. Consume una unidad de cuota.
+
+### Cambiado
+
+- `veriko_list_beneficiaries` y `veriko_list_webhooks` devuelven una página, de 50 filas por
+  omisión, en `items` (antes `data`), con `page`, `per_page`, `total`, `total_pages` y `has_next`.
+- `veriko_download_beneficiary_import_template` ya no exige `format`; sin él descarga `csv`.
+- `page` de `veriko_list_validations` admite hasta 100000.
+- El servidor incluye la versión 0.7.0 del SDK de JavaScript y el contrato público del repositorio
+  pasa a la versión 1.431.0 de la API.
+
+### Corregido
+
+- La descripción de `veriko_get_api_usage` indica que los datos vienen en `attributes`.
+
 ## [0.2.9] - 2026-12-25
 
 ### Seguridad

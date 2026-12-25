@@ -4,7 +4,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import type { Veriko } from '@veriko-mx/sdk-runtime';
 
 import { TOOL_CATALOG } from '../src/catalog.js';
-import { clientFor, startFakeApi, type FakeApi, type SeenRequest } from './support.js';
+import { clientFor, json, startFakeApi, type FakeApi, type SeenRequest } from './support.js';
 
 let api: FakeApi;
 let client: Veriko;
@@ -269,5 +269,80 @@ describe('lo que el SDK envía a la API: catálogo, cuentas y entregas', () => {
     const request = await invoke('createFinanceCepExport', { from: '2026-09-01', to: '2026-09-30' });
     assert.deepEqual(body(request), { from: '2026-09-01', to: '2026-09-30' });
     assert.match(String(request.headers['idempotency-key']), /^veriko_mcp_/);
+  });
+});
+
+describe('lo que el SDK envía a la API: parámetros y listas paginadas', () => {
+  it('envía source_validation_id al validar, en la respuesta directa y en la asíncrona', async () => {
+    const source = '3fa85f64-5717-4562-b3fc-2c963f66afa6';
+    for (const async of [false, true]) {
+      api.seen.length = 0;
+      const request = await invoke('validateDirect', { ...direct, source_validation_id: source, async });
+      assert.equal(body(request).source_validation_id, source);
+    }
+  });
+
+  it('pide una sola página de beneficiarios y de webhooks, con sus filtros', async () => {
+    const beneficiaries = search(
+      await invoke('listBeneficiaries', { q: 'renta', date: '2026-12-01', banks: ['40012', '40002'], per_page: 20, with_archived: 0 }),
+    );
+    assert.deepEqual(Object.fromEntries(beneficiaries), {
+      q: 'renta',
+      date: '2026-12-01',
+      banks: '40012,40002',
+      page: '1',
+      per_page: '20',
+      with_archived: '0',
+    });
+
+    api.seen.length = 0;
+    const webhooks = await invoke('listWebhooks', { q: 'pagos', page: 2, per_page: 10 });
+    assert.equal(new URL(webhooks.url, 'http://x').pathname, '/v1/webhooks');
+    assert.deepEqual(Object.fromEntries(search(webhooks)), { q: 'pagos', page: '2', per_page: '10' });
+  });
+
+  it('no recorre las demás páginas cuando no se pide ninguna', async () => {
+    const reply = api.reply;
+    api.reply = (_request, response) =>
+      json(response, 200, {
+        data: [{ id: '1', type: 'webhook_endpoint', attributes: {} }],
+        meta: { pagination: { page: 1, per_page: 50, total: 120, total_pages: 3 } },
+      });
+    try {
+      for (const operationId of ['listWebhooks', 'listBeneficiaries']) {
+        api.seen.length = 0;
+        const tool = TOOL_CATALOG.find((candidate) => candidate.operationId === operationId)!;
+        const result = (await tool.invoke(client, {})) as Record<string, unknown>;
+        assert.equal(api.seen.length, 1, operationId);
+        assert.equal(search(api.seen[0]!).get('page'), '1', operationId);
+        assert.equal((result.items as unknown[]).length, 1, operationId);
+        assert.deepEqual(
+          [result.page, result.per_page, result.total, result.total_pages, result.has_next],
+          [1, 50, 120, 3, true],
+          operationId,
+        );
+      }
+    } finally {
+      api.reply = reply;
+    }
+  });
+
+  it('lista las peticiones hechas con clave de API, con su paginación', async () => {
+    const request = await invoke('listApiRequests', { page: 2, per_page: 100 });
+    assert.equal(request.method, 'GET');
+    assert.equal(new URL(request.url, 'http://x').pathname, '/v1/api/requests');
+    assert.deepEqual(Object.fromEntries(search(request)), { page: '2', per_page: '100' });
+  });
+
+  it('entrega el uso de la API con los datos en attributes', async () => {
+    const reply = api.reply;
+    const data = { type: 'api_usage', attributes: { requests_today: 42, requests_month: 580, recent_requests: [] } };
+    api.reply = (_request, response) => json(response, 200, { data, meta: {} });
+    try {
+      const tool = TOOL_CATALOG.find((candidate) => candidate.operationId === 'getApiUsage')!;
+      assert.deepEqual(await tool.invoke(client, {}), data);
+    } finally {
+      api.reply = reply;
+    }
   });
 });

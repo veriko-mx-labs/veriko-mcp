@@ -164,6 +164,16 @@ function normalizeName(name: string): string {
 const NAME_ALIASES: Record<string, string> = {
 };
 
+/**
+ * Parámetros que viajan en la URL como texto y que la herramienta recibe con su tipo: el SDK los serializa. El spec
+ * declara `async` como texto (`1`, `true` o `yes`) y el año del calendario como texto de cuatro dígitos.
+ */
+const WIRE_STRING_FIELDS: Readonly<Record<string, string>> = {
+  'validateDirect.async': 'boolean',
+  'validateOcr.async': 'boolean',
+  'getSpeiCalendar.year': 'integer',
+};
+
 /** Une parámetros (ruta/consulta/encabezado) y propiedades del cuerpo en un solo mapa plano, como hace cada herramienta. */
 export function specOperationFields(
   document: Json,
@@ -469,6 +479,18 @@ export function compareOperation(
       continue;
     }
     const zod = zodFields.get(zodName)!;
+
+    if (spec.type === 'string' && zod.type !== undefined && WIRE_STRING_FIELDS[`${operationId}.${specName}`] === zod.type) {
+      if (spec.required !== zod.required) {
+        findings.push({
+          operationId,
+          field: specName,
+          kind: spec.required ? 'missing' : 'extra',
+          detail: 'la obligatoriedad no coincide con el spec',
+        });
+      }
+      continue;
+    }
 
     if (spec.isUnion || zod.isUnion || isBooleanAsStringEnum({ type: spec.type, enum: spec.enum } as Json)) {
       continue;

@@ -63,7 +63,7 @@ describe('servidor MCP', () => {
     const { client } = await session();
     const { tools } = await client.listTools();
 
-    assert.equal(tools.length, 76);
+    assert.equal(tools.length, 77);
     for (const tool of tools) {
       assert.equal(tool.outputSchema?.type, 'object', tool.name);
       assert.ok(tool.annotations, tool.name);

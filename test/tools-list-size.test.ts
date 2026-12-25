@@ -13,19 +13,19 @@ import { FAMILIES, type Profile } from '../src/config.js';
  * Mide con `npm run measure:catalog`; los tokens son cerca de bytes / 3.6.
  */
 const BUDGET_BYTES: Readonly<Record<string, { tools: number; bytes: number }>> = {
-  core: { tools: 8, bytes: 27_300 },
-  validations: { tools: 15, bytes: 45_900 },
-  webhooks: { tools: 10, bytes: 30_300 },
+  core: { tools: 8, bytes: 27_800 },
+  validations: { tools: 15, bytes: 46_500 },
+  webhooks: { tools: 10, bytes: 30_900 },
   catalog: { tools: 5, bytes: 7_000 },
-  beneficiaries: { tools: 16, bytes: 28_100 },
-  usage: { tools: 7, bytes: 9_200 },
+  beneficiaries: { tools: 16, bytes: 29_300 },
+  usage: { tools: 8, bytes: 11_100 },
   account: { tools: 3, bytes: 5_000 },
   dashboard: { tools: 1, bytes: 1_300 },
   plans: { tools: 2, bytes: 2_250 },
   insights: { tools: 4, bytes: 5_150 },
   finance: { tools: 12, bytes: 21_500 },
   billing: { tools: 1, bytes: 1_100 },
-  all: { tools: 76, bytes: 156_500 },
+  all: { tools: 77, bytes: 161_000 },
 };
 
 /** Un techo más alejado que esto del tamaño real ya no protege nada. */

@@ -32,11 +32,11 @@ const direct = {
 };
 
 describe('catálogo MCP', () => {
-  it('anuncia 73 herramientas de operación y 3 de espera, sin nombres repetidos', () => {
-    assert.equal(OPERATION_TOOLS.length, 73);
-    assert.equal(TOOL_CATALOG.length, 76);
-    assert.equal(new Set(TOOL_CATALOG.map((item) => item.operationId)).size, 76);
-    assert.equal(new Set(TOOL_CATALOG.map((item) => item.name)).size, 76);
+  it('anuncia 74 herramientas de operación y 3 de espera, sin nombres repetidos', () => {
+    assert.equal(OPERATION_TOOLS.length, 74);
+    assert.equal(TOOL_CATALOG.length, 77);
+    assert.equal(new Set(TOOL_CATALOG.map((item) => item.operationId)).size, 77);
+    assert.equal(new Set(TOOL_CATALOG.map((item) => item.name)).size, 77);
     assert.deepEqual(
       TOOL_CATALOG.filter((item) => item.helper).map((item) => item.name).sort(),
       ['veriko_wait_for_beneficiary_import', 'veriko_wait_for_cep_export', 'veriko_wait_for_validation'],
@@ -86,8 +86,8 @@ describe('catálogo MCP', () => {
     ]);
   });
 
-  it('all expone 76 y el límite de riesgo se aplica por separado', () => {
-    assert.equal(selectTools(new Set(['all']), 'destructive').length, 76);
+  it('all expone 77 y el límite de riesgo se aplica por separado', () => {
+    assert.equal(selectTools(new Set(['all']), 'destructive').length, 77);
     assert.ok(selectTools(new Set(['all']), 'read').every((item) => item.risk === 'read'));
     assert.ok(selectTools(new Set(['core']), 'write').every((item) => item.core));
   });

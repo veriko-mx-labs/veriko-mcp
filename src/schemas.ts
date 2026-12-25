@@ -28,6 +28,11 @@ const candidateAccounts = z
   .refine((accounts) => new Set(accounts).size === accounts.length, {
     message: 'Las cuentas candidatas no deben repetirse.',
   });
+/** Hasta 50 códigos SPEI, como lista o como texto separado por comas. */
+const bankCodeList = z.union([
+  z.string().regex(/^\d{1,5}(,\d{1,5}){0,49}$/),
+  z.array(z.string().regex(/^\d{1,5}$/)).min(1).max(50),
+]);
 const clientRefFilter = z.string().min(1).max(64);
 const clientRef = clientRefFilter.regex(
   /^[^\x00-\x1f\x7f]+$/,
@@ -178,6 +183,11 @@ export const validateDirectSchema = z
       .optional()
       .describe(
         'Banco receptor, nombre o código SPEI. Opcional cuando se puede derivar de `beneficiary_account`.',
+      ),
+    source_validation_id: uuid
+      .optional()
+      .describe(
+        'Corrige una validación anterior que no confirmó la transferencia (`failed`, `error`, `not_found` o `invalid`): envía su `id` y todos los datos ya corregidos, sin volver a subir la imagen. La nueva la devuelve en `corrected_from` y consume una unidad de cuota. Si la anterior no admite corrección, la API responde 422 `correction_source_not_eligible`.',
       ),
     recipient_is_bank: z
       .boolean()
@@ -334,11 +344,7 @@ export const validationFiltersShape = {
     .regex(/^\d{1,5}$/)
     .optional()
     .describe('Código SPEI (1 a 5 dígitos) del banco emisor o receptor de la petición original.'),
-  banks: z
-    .union([
-      z.string().regex(/^\d{1,5}(,\d{1,5}){0,49}$/),
-      z.array(z.string().regex(/^\d{1,5}$/)).min(1).max(50),
-    ])
+  banks: bankCodeList
     .optional()
     .describe('Hasta 50 códigos SPEI, como lista o separados por comas; coincide con cualquiera de ellos como emisor o receptor.'),
   amount_min: z.number().nonnegative().optional().describe('Monto mínimo, inclusive.'),
@@ -353,7 +359,7 @@ export const validationFiltersShape = {
 export const listValidationsSchema = z
   .object({
     ...validationFiltersShape,
-    page: z.number().int().positive().optional().describe('Página, desde 1. Por omisión 1.'),
+    page: z.number().int().positive().max(100_000).optional().describe('Página, desde 1 hasta 100000. Por omisión 1.'),
     per_page: z.number().int().min(1).max(50).optional().describe('Filas por página, de 1 a 50. Por omisión 10.'),
   })
   .strict();
@@ -420,6 +426,13 @@ export const createWebhookSchema = z
   })
   .strict();
 export const webhookIdSchema = z.object({ webhook_id: webhookIdField }).strict();
+export const listWebhooksSchema = z
+  .object({
+    q: z.string().max(100).optional().describe('Texto buscado, sin distinguir mayúsculas, en la URL y la descripción.'),
+    page: z.number().int().min(1).optional().describe('Página, desde 1. Por omisión 1.'),
+    per_page: z.number().int().min(1).max(100).optional().describe('Webhooks por página, de 1 a 100. Por omisión 50.'),
+  })
+  .strict();
 export const regenerateWebhookSecretSchema = z
   .object({
     webhook_id: webhookIdField,
@@ -578,7 +591,22 @@ export const updateBeneficiarySchema = z
     message: 'Un teléfono de 10 dígitos requiere bank_code.',
     path: ['bank_code'],
   });
-export const listBeneficiariesSchema = z.object({ with_archived: withArchived }).strict();
+export const listBeneficiariesSchema = z
+  .object({
+    with_archived: withArchived,
+    q: z
+      .string()
+      .max(100)
+      .optional()
+      .describe('Texto buscado, sin distinguir mayúsculas, en la etiqueta, el nombre del banco o el número de cuenta.'),
+    date: date.optional().describe('Día de alta, `AAAA-MM-DD`, en la zona horaria de la cuenta.'),
+    banks: bankCodeList
+      .optional()
+      .describe('Hasta 50 códigos SPEI, como lista o separados por comas: sólo los beneficiarios de esos bancos.'),
+    page: z.number().int().min(1).optional().describe('Página, desde 1. Por omisión 1.'),
+    per_page: z.number().int().min(1).max(100).optional().describe('Beneficiarios por página, de 1 a 100. Por omisión 50.'),
+  })
+  .strict();
 export const beneficiaryLookupSchema = z
   .object({
     account: accountNumber.describe('Cuenta completa: 10 dígitos (teléfono), 16 (tarjeta) o 18 (CLABE).'),
@@ -607,7 +635,10 @@ export const exportBeneficiariesSchema = z
   .strict();
 export const importTemplateSchema = z
   .object({
-    format: z.enum(['csv', 'xlsx', 'xls', 'txt', 'json']).describe('Formato de la plantilla. `json` tiene la misma forma que el archivo que lee la importación.'),
+    format: z
+      .enum(['csv', 'xlsx', 'xls', 'txt', 'json'])
+      .optional()
+      .describe('Formato de la plantilla, `csv` por omisión. `json` tiene la misma forma que el archivo que lee la importación.'),
   })
   .strict();
 export const createImportSchema = z
@@ -701,6 +732,12 @@ export const importRowSchema = z
   .object({ import_id: importIdField, row_id: entityId.describe('Identificador numérico de la fila dentro de la importación.') })
   .strict();
 
+export const listApiRequestsSchema = z
+  .object({
+    page: z.number().int().min(1).max(1_000_000).optional().describe('Página, desde 1. Por omisión 1.'),
+    per_page: z.number().int().min(1).max(100).optional().describe('Peticiones por página, de 1 a 100. Por omisión 25.'),
+  })
+  .strict();
 export const usageHistorySchema = z
   .object({ months: z.number().int().min(1).max(24).optional().describe('Meses a incluir, hacia atrás desde hoy. Por omisión 6.') })
   .strict();

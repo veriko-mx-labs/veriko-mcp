@@ -6,7 +6,7 @@ import { assertPublicM2MSurface } from './public-surface.js';
 import { parse } from 'yaml';
 
 const EXPECTED_PUBLIC_SPEC_SHA256 =
-  'c566fda5d930f52176785bfd1463e2ec792cf2eb1d3bb7d70e2c828ed40ed768';
+  'a08f0b54fbb31bb7f97dff55ce1b453613b33727e87f67dcd6ebddd791fb27e4';
 /**
  * El contrato se lee de la copia versionada, como en los demás repositorios de
  * la organización.
@@ -46,8 +46,8 @@ if (sha256 !== EXPECTED_PUBLIC_SPEC_SHA256) {
     `El contrato público cambió (${sha256}); revisa parámetros, cuerpos, respuestas y seguridad antes de actualizar EXPECTED_PUBLIC_SPEC_SHA256.`,
   );
 }
-/** Operaciones de la superficie pública M2M: 73 herramientas más las dos operaciones de purga que no se exponen. */
-const PUBLIC_OPERATIONS = 75;
+/** Operaciones de la superficie pública M2M: 74 herramientas más las dos operaciones de purga que no se exponen. */
+const PUBLIC_OPERATIONS = 76;
 assertPublicM2MSurface(
   parse(body),
   OPERATION_TOOLS.map((tool) => tool.operationId),

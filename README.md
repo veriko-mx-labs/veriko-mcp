@@ -4,12 +4,12 @@ El servidor MCP de Veriko conecta Veriko con Cursor u otro cliente compatible
 con MCP. Le pides al asistente que compruebe un pago en el CEP de Banxico, que te
 diga en qué quedó una validación anterior o que descargue el comprobante.
 
-El servidor cubre como herramientas 73 de las 75 operaciones públicas de máquina
+El servidor cubre como herramientas 74 de las 76 operaciones públicas de máquina
 a máquina. Deja fuera las dos operaciones de purga (`prepare` y `execute`),
 porque un borrado definitivo no se puede deshacer. Otras tres herramientas
 esperan un resultado asíncrono: `veriko_wait_for_validation`,
 `veriko_wait_for_cep_export` y `veriko_wait_for_beneficiary_import`. Con eso son
-76 herramientas en el perfil `all`.
+77 herramientas en el perfil `all`.
 
 <!-- mcp-name: mx.veriko/veriko -->
 
@@ -173,7 +173,8 @@ catálogo de bancos) funcionan sin clave.
 
 `veriko_validate_direct` y `veriko_validate_ocr` consumen cuota del plan, que se
 descuenta cuando la API acepta la petición. Cada descripción lo dice, porque un
-ciclo de un agente puede vaciar una cuota mensual en minutos. El resultado
+ciclo de un agente puede vaciar una cuota mensual en minutos. Corregir una
+validación con `source_validation_id` también consume una unidad. El resultado
 informa el saldo restante, y el texto avisa cuando queda poco. El resto del
 catálogo consulta, exporta o descarga sin consumir validaciones.
 
@@ -192,14 +193,14 @@ separadas por coma.
 | `webhooks` | endpoints, entregas y secretos |
 | `catalog` | bancos, calendario SPEI, BIN y estado de Banxico |
 | `beneficiaries` | lista e importación masiva |
-| `usage` | consumo, límites y exportación |
+| `usage` | consumo, límites, registro de peticiones y exportación |
 | `account` | perfil y política de reintentos |
 | `dashboard` | resumen operativo |
 | `plans` | planes públicos |
 | `insights` | métricas agregadas |
 | `finance` | resúmenes, vistas previas, descargas y exportaciones de CEP |
 | `billing` | suscripción activa |
-| `all` | las 76 herramientas |
+| `all` | las 77 herramientas |
 
 El perfil decide qué familias ve el modelo. El riesgo se controla de forma
 independiente con `VERIKO_MCP_MAX_RISK`:
@@ -219,22 +220,22 @@ incluyen el esquema de salida de cada herramienta.
 
 | Perfil | Herramientas | Bytes de `tools/list` | Tokens estimados |
 |---|---:|---:|---:|
-| `core` | 8 | 26,735 | ~7,426 |
-| `validations` | 15 | 45,433 | ~12,620 |
-| `webhooks` | 10 | 29,854 | ~8,293 |
+| `core` | 8 | 27,345 | ~7,596 |
+| `validations` | 15 | 46,043 | ~12,790 |
+| `webhooks` | 10 | 30,509 | ~8,475 |
 | `catalog` | 5 | 6,898 | ~1,916 |
-| `beneficiaries` | 16 | 27,781 | ~7,717 |
-| `usage` | 7 | 9,154 | ~2,543 |
+| `beneficiaries` | 16 | 28,869 | ~8,019 |
+| `usage` | 8 | 10,940 | ~3,039 |
 | `account` | 3 | 4,882 | ~1,356 |
 | `dashboard` | 1 | 1,253 | ~348 |
 | `plans` | 2 | 2,207 | ~613 |
 | `insights` | 4 | 5,094 | ~1,415 |
 | `finance` | 12 | 21,220 | ~5,894 |
 | `billing` | 1 | 1,087 | ~302 |
-| `all` | 76 | 155,001 | ~43,056 |
+| `all` | 77 | 159,140 | ~44,206 |
 
 Medido con Node 22 y riesgo `destructive`, para no ocultar herramientas. `all`
-cuesta 5.7 veces lo que `core`; por eso el perfil predeterminado es `core` y se
+cuesta 5.8 veces lo que `core`; por eso el perfil predeterminado es `core` y se
 amplía por familia cuando hace falta. `test/tools-list-size.test.ts` falla cuando
 un perfil rebasa su presupuesto.
 
@@ -254,6 +255,14 @@ un perfil rebasa su presupuesto.
   llamada. Para reintentar sin riesgo tras una respuesta perdida, repite la
   llamada con la misma `idempotency_key`; `idempotent_replayed: true` significa
   que la API devolvió la respuesta guardada.
+- **Listas paginadas.** Las listas de validaciones, beneficiarios, webhooks,
+  entregas y peticiones a la API devuelven una página en `items`, con `page`,
+  `per_page`, `total`, `total_pages` y `has_next`. Para seguir, pide la página
+  siguiente con `page`.
+- **Corrección de una validación.** Cuando una validación termina sin confirmar
+  la transferencia (`failed`, `error`, `not_found` o `invalid`),
+  `veriko_validate_direct` la corrige con `source_validation_id` y los datos ya
+  corregidos, sin volver a subir la imagen. Consume una unidad de cuota.
 - **Campos cortados del comprobante.** Una validación por imagen lista en
   `attributes.truncated_fields` los campos que el comprobante muestra cortados
   con puntos suspensivos (`field`, `position`, `head` y `tail`). Un `not_found`

@@ -83,7 +83,14 @@ const FILE_OPERATIONS = new Set([
   'getFinanceCeps',
   'downloadFinanceCepExport',
 ]);
-const PAGE_OPERATIONS = new Set(['listValidations', 'listWebhookDeliveries', 'listAllDeliveries']);
+const PAGE_OPERATIONS = new Set([
+  'listValidations',
+  'listWebhooks',
+  'listWebhookDeliveries',
+  'listAllDeliveries',
+  'listBeneficiaries',
+  'listApiRequests',
+]);
 const RESOURCE_OPERATIONS = new Set([
   'validateDirect',
   'validateOcr',

@@ -65,6 +65,16 @@ export function createFakeApi(data: Data): { client: Veriko; calls: Call[] } {
       }
     };
 
+  /** Las listas que el SDK entrega como arreglo también ofrecen `.withResponse()`, con la paginación en `meta`. */
+  const listed =
+    <T>(call: (...args: never[]) => Promise<T[]>) =>
+    (...args: never[]) => {
+      const promise = call(...args);
+      return Object.assign(promise, {
+        withResponse: async () => ({ data: await promise, response: { meta: {} } }),
+      });
+    };
+
   const find = (id: unknown): Record<string, unknown> => {
     const found = data.validations.find((item) => item.id === id);
     if (!found) throw new NotFoundError('not_found', { status: 404, code: 'not_found' });
@@ -149,7 +159,7 @@ export function createFakeApi(data: Data): { client: Veriko; calls: Call[] } {
       listPublic: record('plans.listPublic', () => ({ data: data.plans })),
     },
     webhooks: {
-      list: record('webhooks.list', () => ({ data: data.webhooks })),
+      list: listed(record('webhooks.list', () => data.webhooks)),
       create: record('webhooks.create', (args: { url: string; events: string[] }) => ({
         type: 'webhook_endpoint',
         id: 'wh_new1',
@@ -159,7 +169,7 @@ export function createFakeApi(data: Data): { client: Veriko; calls: Call[] } {
       delete: record('webhooks.delete', () => undefined),
     },
     beneficiaries: {
-      list: record('beneficiaries.list', () => ({ data: data.beneficiaries })),
+      list: listed(record('beneficiaries.list', () => data.beneficiaries)),
       validateAccount: record('beneficiaries.validateAccount', (args: { account: string }) => ({
         account_type: args.account.length === 18 ? 'clabe' : 'unknown',
         checksum_valid: args.account === '012180004412345678',

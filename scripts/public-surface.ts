@@ -80,7 +80,7 @@ function assertSecurityScheme(document: OpenApiDocument): void {
 export function assertPublicM2MSurface(
   input: unknown,
   expectedOperationIds: readonly string[],
-  expectedCount = 75,
+  expectedCount = 76,
   notExposed: readonly string[] = [],
 ): void {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {

@@ -114,9 +114,19 @@ describe('las restricciones del spec se reflejan en los esquemas MCP', () => {
   it('lista los campos opcionales del spec que el MCP deja fuera, y sólo los aceptados', () => {
     // Cada entrada es una decisión deliberada: `user_id` es sólo de administradores y
     // no forma parte de la superficie del integrador; `image` se expone como `image_base64`.
+    // `session_id` verifica una sesión de Stripe Checkout al volver de una compra en el navegador:
+    // ninguna herramienta inicia una compra, así que un asistente no tiene esa sesión.
     const document = loadSpecDocument(specPath);
     const gaps = optionalFieldGaps(document, OPERATION_TOOLS);
+    // `X-View-As` es sólo del panel de administración.
     const accepted = [
+      'billingGetSubscription.session_id',
+      'downloadCep.X-View-As',
+      'getMyRetryPolicy.X-View-As',
+      'getValidation.X-View-As',
+      'getValidationImage.X-View-As',
+      'listValidationRetryAttempts.X-View-As',
+      'myProfile.X-View-As',
       'createFinanceCepExport.user_id',
       'getFinanceAccounting.user_id',
       'getFinanceByBank.user_id',
