@@ -272,6 +272,10 @@ un perfil rebasa su presupuesto.
   hay pago a la cuenta enviada, pero sí a otra cuenta que muestra el
   comprobante. Las instrucciones del servidor y los prompts ya lo explican al
   asistente.
+- **Conexión de los bancos.** Un `not_found` puede traer
+  `attributes.bank_health`, con los hallazgos de la conexión de los bancos con
+  el SPEI a la hora de la operación y ahora. Es un aviso y no cambia el
+  veredicto.
 - **Resultados asíncronos.** Una validación puede responder `queued` o
   `processing`. `veriko_wait_for_validation`, `veriko_wait_for_cep_export` y
   `veriko_wait_for_beneficiary_import` consultan hasta que el recurso llega a un

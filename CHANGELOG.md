@@ -10,6 +10,8 @@
   `veriko_list_webhooks` acepta `q`, `page` y `per_page`.
 - `veriko_validate_direct` acepta `source_validation_id`, que corrige una validación anterior sin
   confirmar. Consume una unidad de cuota.
+- Las validaciones con `not_found` pueden traer `attributes.bank_health`, con la salud de conexión
+  SPEI de los bancos.
 
 ### Cambiado
 
@@ -18,7 +20,7 @@
 - `veriko_download_beneficiary_import_template` ya no exige `format`; sin él descarga `csv`.
 - `page` de `veriko_list_validations` admite hasta 100000.
 - El servidor incluye la versión 0.7.0 del SDK de JavaScript y el contrato público del repositorio
-  pasa a la versión 1.431.0 de la API.
+  pasa a la versión 1.432.0 de la API.
 
 ### Corregido
 
