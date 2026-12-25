@@ -59,7 +59,7 @@
     "prepack": "npm run check"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "^2.0.0",
+    "@modelcontextprotocol/server": "^2.3.0",
     "@veriko-mx/sdk-runtime": "npm:@veriko-mx/sdk@0.6.3",
     "zod": "^4.6.5"
   },

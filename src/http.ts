@@ -23,6 +23,11 @@ export interface HttpOptions {
   maxBodyBytes?: number;
   maxInlineArtifactBytes?: number;
   /**
+   * Tope de elementos en los argumentos de un `tools/call` (CVE-2026-111768).
+   * Por omisión, el del servidor (`DEFAULT_MAX_TOOL_INPUT_ELEMENTS`).
+   */
+  maxToolInputElements?: number;
+  /**
    * Orígenes de navegador permitidos (`https://app.example.com`). Una petición sin
    * `Origin` (un cliente que no es navegador) pasa; una con `Origin` pasa sólo si
    * está en la lista. Con la lista vacía se rechaza todo `Origin`.
@@ -151,6 +156,9 @@ export function createHttpApp(options: HttpOptions = {}): HttpApp {
         ...(overrides?.ok && overrides.acceptLanguage ? { acceptLanguage: overrides.acceptLanguage } : {}),
         artifactMode: 'inline',
         maxInlineArtifactBytes: options.maxInlineArtifactBytes ?? DEFAULT_MAX_INLINE_ARTIFACT_BYTES,
+        ...(options.maxToolInputElements !== undefined
+          ? { maxToolInputElements: options.maxToolInputElements }
+          : {}),
         ...(options.clientFactory ? { client: options.clientFactory(apiKey) } : {}),
       });
     },
