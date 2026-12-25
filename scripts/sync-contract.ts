@@ -41,7 +41,12 @@ export function sha256(text: string): string {
 
 function previousSpecDocument(): Json | undefined {
   try {
-    const text = execSync('git show HEAD:spec/openapi.yaml', { cwd: root, encoding: 'utf8' });
+    const text = execSync('git show HEAD:spec/openapi.yaml', {
+      cwd: root,
+      encoding: 'utf8',
+      // El spec pesa más de 1 MiB, el tope predeterminado de execSync.
+      maxBuffer: 64 * 1024 * 1024,
+    });
     return parseYaml(text) as Json;
   } catch {
     return undefined;
