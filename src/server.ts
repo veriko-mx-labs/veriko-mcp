@@ -69,7 +69,9 @@ export interface CreateServerOptions {
    * que puede traer el `arguments` de un `tools/call`. Sin este tope, una
    * petición con millones de elementos diminutos agota la memoria del proceso
    * durante la validación (CVE-2026-111768); el SDK lo deja sin límite si no
-   * se configura. Una cadena larga (una imagen en base64) cuenta como un solo
+   * se configura.
+   *
+   * Una cadena larga (una imagen en base64) cuenta como un solo
    * elemento.
    */
   maxToolInputElements?: number;
